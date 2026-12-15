@@ -1,23 +1,10 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Cal_Sans, Hanken_Grotesk } from "next/font/google";
 import { Background } from "@/components/Background";
 import { SiteChrome } from "@/components/SiteChrome";
+import { fontVars } from "@/lib/fonts";
 import { GITHUB, LINKEDIN, NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
-
-// Body face for everything that isn't display type.
-const hanken = Hanken_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-body",
-});
-
-// Display face for names, titles and big numbers (one weight; see .font-display).
-const calSans = Cal_Sans({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-cal",
-});
 
 const DESCRIPTION =
   "Jack Preston: aspiring software engineer studying Software Engineering, Finance and Management at the University of Auckland. Projects, experience and contact.";
@@ -70,7 +57,7 @@ export default function RootLayout({
     // on <html> before React hydrates — an expected, deliberate mismatch.
     <html
       lang="en"
-      className={`${hanken.variable} ${calSans.variable}`}
+      className={fontVars}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
