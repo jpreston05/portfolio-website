@@ -41,7 +41,7 @@ export const ErrorView = ({ code, title, children, onRetry, detail }: Props) => 
   >
     <p
       aria-hidden
-      className="font-display text-[clamp(5rem,16vw,9rem)] leading-none tabular-nums"
+      className="font-display text-[clamp(5rem,16vw,9rem)] leading-none"
       style={{ color: c.surface2 }}
     >
       {code}
