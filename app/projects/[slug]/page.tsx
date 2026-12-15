@@ -20,7 +20,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const project = withStory.find((p) => p.slug === slug);
   if (!project) return {};
-  return { title: `${project.title} | Jack Preston`, description: project.tagline };
+  return {
+    title: { absolute: `${project.title} | Jack Preston` },
+    description: project.tagline,
+    alternates: { canonical: `/projects/${slug}` },
+  };
 }
 
 export default async function Page({ params }: Params) {
