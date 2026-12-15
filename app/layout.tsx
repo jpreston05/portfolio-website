@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Cal_Sans, Hanken_Grotesk } from "next/font/google";
 import { Background } from "@/components/Background";
 import { SiteChrome } from "@/components/SiteChrome";
@@ -90,6 +91,7 @@ export default function RootLayout({
         />
         <Background />
         <SiteChrome>{children}</SiteChrome>
+        <Analytics />
       </body>
     </html>
   );
