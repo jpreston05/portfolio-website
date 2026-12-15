@@ -9,7 +9,7 @@ import { EASE_SNAPPY } from "@/lib/motion";
    SectionCard. Edit TILES to update the numbers. */
 
 const TILES: { label: string; value: string; unit?: string; note: string; big: boolean }[] = [
-  { label: "Current GPA", value: "8.0", unit: "/ 9.0", note: "A average", big: true },
+  { label: "Current GPA", value: "8.1", unit: "/ 9.0", note: "A average", big: true },
   {
     label: "Scholarship",
     value: "$5,000",

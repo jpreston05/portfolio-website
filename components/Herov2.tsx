@@ -22,6 +22,7 @@ import {
   useHeroMotion,
 } from "@/components/useHeroMotion";
 import { EASE_SNAPPY } from "@/lib/motion";
+import { GITHUB, LINKEDIN } from "@/lib/site";
 
 /* Seamless hero. The card width + height, the portrait (size + right→top
    position) and the text/buttons are all interpolated continuously from `dock`
@@ -236,8 +237,6 @@ const TRANSCRIPT = {
   href: "/Jack-Preston-Transcript.pdf",
   file: "Jack-Preston-Transcript.pdf",
 };
-const GITHUB = "https://github.com/jpreston05";
-const LINKEDIN = "https://www.linkedin.com/in/jackdpreston/";
 
 const MotionLink = motion.create(Link);
 
