@@ -87,7 +87,7 @@ export const ProjectShowcase = () => {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((p) => (
-            <ProjectCard key={p.slug} project={p} />
+            <ProjectCard key={p.slug} project={p} highlight={p.featured} />
           ))}
         </AnimatePresence>
 

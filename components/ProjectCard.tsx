@@ -16,7 +16,10 @@ import { EASE_SNAPPY } from "@/lib/motion";
    The cover is a button that opens the fullscreen Lightbox on ALL of the
    project's screenshots; image-less projects get a branded initials tile.
    A project with a `story` shows its current build in the label ("· v2")
-   and links to its /projects/<slug> page. */
+   and links to its /projects/<slug> page. `highlight` (the /projects grid,
+   for featured projects) swaps the card edge for a solid pink ring and puts
+   a pink full stop after the title; home leaves it off, since everything
+   there is featured. */
 
 const MotionLink = motion.create(Link);
 
@@ -38,9 +41,15 @@ type ProjectCardProps = {
   project: Project;
   tone?: "surface" | "surface2"; // surface on the page bg, surface2 inside a SectionCard
   heading?: "h2" | "h3";
+  highlight?: boolean;
 };
 
-export const ProjectCard = ({ project, tone = "surface", heading: Heading = "h2" }: ProjectCardProps) => {
+export const ProjectCard = ({
+  project,
+  tone = "surface",
+  heading: Heading = "h2",
+  highlight = false,
+}: ProjectCardProps) => {
   const reduce = useReducedMotion();
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [index, setIndex] = useState(0);
@@ -52,7 +61,7 @@ export const ProjectCard = ({ project, tone = "surface", heading: Heading = "h2"
     <motion.article
       id={slug}
       layout="position"
-      className="flex scroll-mt-28 flex-col rounded-2xl p-3 depth-card"
+      className={`flex scroll-mt-28 flex-col rounded-2xl p-3 ${highlight ? "depth-featured" : "depth-card"}`}
       style={{ background: tone === "surface" ? c.surface : c.surface2 }}
       initial={{ opacity: 0, y: reduce ? 0 : 8 }}
       animate={{ opacity: 1, y: 0 }}
@@ -116,6 +125,7 @@ export const ProjectCard = ({ project, tone = "surface", heading: Heading = "h2"
         </Label>
         <Heading className="font-display text-xl font-bold tracking-tight" style={{ color: c.text }}>
           {title}
+          {highlight && <span style={{ color: c.accent }}>.</span>}
         </Heading>
         <p className="mt-1.5 text-sm leading-relaxed" style={{ color: c.muted }}>
           {tagline}

@@ -65,6 +65,10 @@
      3D: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.14),
          0 1px 2px rgba(0,0,0,0.25), 0 4px 12px rgba(0,0,0,0.16) */
   --depth-cta: inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+
+  /* Featured project cards on /projects: a solid 2px Lobster Pink ring in
+     place of the card hairline (a faint 1px pink ring read as too timid). */
+  --depth-featured: inset 0 0 0 2px #db5461;
 }
 
 .depth-card {
@@ -75,6 +79,9 @@
 }
 .depth-cta {
   box-shadow: var(--depth-cta);
+}
+.depth-featured {
+  box-shadow: var(--depth-featured);
 }
 /* Filter bars (and the phone filter button): lit like a card. */
 .depth-track {
