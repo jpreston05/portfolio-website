@@ -130,7 +130,7 @@ export const milestones: Milestone[] = [
     category: "university",
     when: "2025–26",
     title: "Industry Executive, WDCC",
-    org: "Web Development & Consulting Club",
+    org: "Web, Design & Coding Club",
     blurb: "Connected students with industry through talks and workshops.",
     logo: LOGOS.wdcc,
     tags: ["Events", "Presenting"], // DRAFT: from the detail copy; edit
