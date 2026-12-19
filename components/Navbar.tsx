@@ -72,7 +72,9 @@ export const Navbar = ({ brandVisible = true }: { brandVisible?: boolean }) => {
     >
       {/* Solid surface dock — same material AND shape language as the section
           cards (rounded-2xl); the links/CTA inside stay pills for hierarchy. */}
-      <div className="flex items-center gap-1 rounded-2xl bg-[#2F3733] p-1.5 depth-dock sm:gap-1.5 sm:p-2">
+      {/* One rhythm: every gap between items equals the dock's padding (4px on
+          phones, 8px from sm), so no two neighbours sit closer than the edge. */}
+      <div className="flex items-center gap-1 rounded-2xl bg-[#2F3733] p-1.5 depth-dock sm:gap-2 sm:p-2">
         <MotionLink
           href="/"
           onClick={toTopIfHome}
@@ -86,9 +88,9 @@ export const Navbar = ({ brandVisible = true }: { brandVisible?: boolean }) => {
             JP<span style={{ color: "#DB5461" }}>.</span>
           </span>
         </MotionLink>
-        <span className="mx-0.5 hidden h-6 w-px bg-[#4A524C] sm:block" aria-hidden />
+        <span className="hidden h-6 w-px bg-[#4A524C] sm:block" aria-hidden />
 
-        <ul className="relative flex items-center gap-0.5">
+        <ul className="relative flex items-center gap-1 sm:gap-2">
           {/* Sliding active highlight — one persistent element. */}
           {pill && (
             <motion.span
@@ -133,7 +135,7 @@ export const Navbar = ({ brandVisible = true }: { brandVisible?: boolean }) => {
 
         <MotionLink
           href="/contact"
-          className="depth-cta ml-1 whitespace-nowrap rounded-[10px] bg-[#DB5461] px-2.5 py-2 text-[13px] font-semibold text-[#10120F] sm:ml-1.5 sm:px-5 sm:text-[15px]"
+          className="depth-cta whitespace-nowrap rounded-[10px] bg-[#DB5461] px-2.5 py-2 text-[13px] font-semibold text-[#10120F] sm:ml-1.5 sm:px-5 sm:text-[15px]"
           whileHover={{ y: -2, filter: "brightness(1.08)" }}
           whileTap={{ scale: 0.97 }}
         >
