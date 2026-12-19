@@ -22,6 +22,7 @@ export const ExperienceCard = () => {
           <Label className="mb-3">Experience</Label>
           <h2 className="font-display text-2xl font-bold tracking-tight" style={{ color: c.text }}>
             {title}
+            <span style={{ color: c.accent }}>.</span>
           </h2>
           <p className="mt-1 text-sm" style={{ color: c.muted }}>
             {org ? `${org} · ${when}` : when}

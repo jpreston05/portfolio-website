@@ -35,12 +35,19 @@
      Replaced the lit-from-above 3D depth, which read as vibecoded; its values
      are kept in the comments below for comparison. */
 
-  /* Cards: section cards, stat tiles, project + timeline cards, scroll cue.
+  /* The neutral ring: filter bars and the scroll cue (raised, not cards).
      3D: inset 0 1px 0 rgba(255,255,255,0.07), inset 0 24px 24px -24px rgba(255,255,255,0.035),
          inset 0 -1px 0 rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.22), 0 10px 28px rgba(0,0,0,0.27) */
-  --depth-card:
+  --depth-ring:
     inset 0 0 0 1px rgba(255, 255, 255, 0.07),
     inset 0 2px 0 rgba(255, 255, 255, 0.04);
+
+  /* Cards: section cards, stat tiles, timeline and contact cards.
+     The same ring with the 2px top edge in Lobster Pink, so every card
+     carries a little of the brand colour (the neutral top read too quiet). */
+  --depth-card:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 2px 0 #db5461;
 
   /* The floating nav: same ring, plus one soft shadow so it still reads as
      floating over the content scrolling under it.
@@ -83,9 +90,14 @@
 .depth-featured {
   box-shadow: var(--depth-featured);
 }
-/* Filter bars (and the phone filter button): lit like a card. */
+/* Filter bars, the phone filter button and the scroll cue: the neutral ring. */
 .depth-track {
-  box-shadow: var(--depth-card);
+  box-shadow: var(--depth-ring);
+}
+/* Project cards: the neutral ring too (a pink top edge over the cover image
+   read badly); featured ones swap it for depth-featured. */
+.depth-ring {
+  box-shadow: var(--depth-ring);
 }
 
 /* Small raised controls: dark buttons and chips you can press, and the sliding
