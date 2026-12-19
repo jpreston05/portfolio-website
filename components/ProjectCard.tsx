@@ -17,9 +17,8 @@ import { EASE_SNAPPY } from "@/lib/motion";
    project's screenshots; image-less projects get a branded initials tile.
    A project with a `story` shows its current build in the label ("· v2")
    and links to its /projects/<slug> page. `highlight` (the /projects grid,
-   for featured projects) swaps the card edge for a solid pink ring and puts
-   a pink full stop after the title; home leaves it off, since everything
-   there is featured. */
+   for featured projects) swaps the card edge for a solid pink ring; home
+   leaves it off, since everything there is featured. */
 
 const MotionLink = motion.create(Link);
 
@@ -61,7 +60,7 @@ export const ProjectCard = ({
     <motion.article
       id={slug}
       layout="position"
-      className={`flex scroll-mt-28 flex-col rounded-2xl p-3 ${highlight ? "depth-featured" : "depth-card"}`}
+      className={`flex scroll-mt-28 flex-col rounded-2xl p-3 ${highlight ? "depth-featured" : "depth-ring"}`}
       style={{ background: tone === "surface" ? c.surface : c.surface2 }}
       initial={{ opacity: 0, y: reduce ? 0 : 8 }}
       animate={{ opacity: 1, y: 0 }}
@@ -125,7 +124,7 @@ export const ProjectCard = ({
         </Label>
         <Heading className="font-display text-xl font-bold tracking-tight" style={{ color: c.text }}>
           {title}
-          {highlight && <span style={{ color: c.accent }}>.</span>}
+          <span style={{ color: c.accent }}>.</span>
         </Heading>
         <p className="mt-1.5 text-sm leading-relaxed" style={{ color: c.muted }}>
           {tagline}

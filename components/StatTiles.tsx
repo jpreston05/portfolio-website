@@ -48,7 +48,14 @@ export const StatTiles = () => {
             }`}
             style={{ color: c.text }}
           >
-            <span className={t.big ? "" : "self-center"}>{t.value}</span>
+            {/* Pink only on the big (30px) numbers: 3.18:1 on surface passes AA
+                for large text, not at the degree line's 18px. */}
+            <span
+              className={t.big ? "" : "self-center"}
+              style={{ color: t.big ? c.accent : c.text }}
+            >
+              {t.value}
+            </span>
             {t.unit && (
               <span className="text-base font-semibold" style={{ color: c.muted }}>
                 {t.unit}

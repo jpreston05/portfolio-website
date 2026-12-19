@@ -765,7 +765,7 @@ export const Hero = ({
               whileHover={{ scale: 1.12 }}
               whileTap={{ scale: 0.95 }}
               transition={{ duration: 0.2, ease: EASE_SNAPPY }}
-              className="flex h-11 w-11 items-center justify-center rounded-[14px] text-lg depth-card"
+              className="flex h-11 w-11 items-center justify-center rounded-[14px] text-lg depth-track"
               style={{ background: c.surface, color: c.text }}
             >
               <FiArrowDown aria-hidden />

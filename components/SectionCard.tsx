@@ -34,6 +34,7 @@ export const SectionCard = ({
       <header className="mb-5">
         <h2 className="font-display text-2xl font-bold tracking-tight" style={{ color: c.text }}>
           {title}
+          <span style={{ color: c.accent }}>.</span>
         </h2>
       </header>
     )}
