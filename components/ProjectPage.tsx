@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { FiArrowLeft, FiArrowUpRight, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiArrowLeft, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { ExternalLink } from "@/components/ExternalLink";
 import { Label } from "@/components/Label";
 import { Lightbox } from "@/components/Lightbox";
 import { SectionCard } from "@/components/SectionCard";
@@ -70,19 +71,6 @@ const Segmented = ({
   </div>
 );
 
-const ExternalLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <motion.a
-    href={href}
-    target="_blank"
-    rel="noreferrer"
-    whileHover={{ y: -2, color: "#ECECEA" }}
-    transition={{ duration: 0.2, ease: EASE_SNAPPY }}
-    className="inline-flex items-center gap-1 rounded-md text-sm font-medium text-[#A6B0A8]"
-  >
-    {children}
-    <FiArrowUpRight aria-hidden />
-  </motion.a>
-);
 
 type Shot = { src: string; caption: string };
 

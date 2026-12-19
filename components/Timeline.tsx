@@ -1,11 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { FiChevronDown } from "react-icons/fi";
+import { ArrowLink } from "@/components/ArrowLink";
+import { ExternalLink } from "@/components/ExternalLink";
 import { FilterSelect } from "@/components/FilterSelect";
+import { Lightbox } from "@/components/Lightbox";
 import { c } from "@/components/palette";
 import { EASE_SNAPPY } from "@/lib/motion";
+import { initials } from "@/lib/projects";
 import {
   CATEGORY_LABELS,
   milestones,
@@ -16,8 +21,10 @@ import {
 
 /* The /timeline list: category tabs (Overview = a curated cross-section) over
    a dated rail of entry cards. Each row is [date | rail dot + line | card];
-   below sm the date column folds into the card. An entry with a `detail`
-   expands in place (several may be open at once); one-liners render static. */
+   below sm the date column folds into the card. Each card leads with the org
+   logo; tags and a link sit in its foot. An entry with a `detail` expands in
+   place (several may be open at once), revealing its photos too; one-liners
+   render static. Ongoing (`now`) entries get a "Now" chip and a ringed marker. */
 
 type Tab = "overview" | TimelineCategory;
 
@@ -32,6 +39,40 @@ const countFor = (id: Tab) =>
   id === "overview"
     ? overviewMilestones.length
     : milestones.filter((m) => m.category === id).length;
+
+const LIGHT_TILE = "#ECECEA";
+
+/* The org logo: a 40px squircle. Full-bleed app icons fill it with nothing
+   behind them (some have transparent rounded corners of their own, and a tile
+   colour bled through the clip's antialiased edge as a white fringe);
+   transparent marks sit on an off-white tile, in full colour. No logo ⇒ the
+   org's initials (or `fallback`). Colour-on-light was picked over a dark tile
+   and white monochrome. */
+const LogoTile = ({ milestone }: { milestone: Milestone }) => {
+  const { logo, org, title, fallback } = milestone;
+  return (
+    <span
+      aria-hidden
+      className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px]"
+      style={{ background: logo?.kind === "icon" ? "transparent" : LIGHT_TILE }}
+    >
+      {logo ? (
+        <Image
+          src={logo.src}
+          alt=""
+          fill
+          unoptimized
+          className={logo.kind === "icon" ? "object-cover" : "object-contain p-1.5"}
+          draggable={false}
+        />
+      ) : (
+        <span className="text-xs font-semibold" style={{ color: c.surface }}>
+          {fallback ?? initials(org ?? title)}
+        </span>
+      )}
+    </span>
+  );
+};
 
 const TimelineEntry = ({
   milestone,
@@ -49,17 +90,21 @@ const TimelineEntry = ({
   onToggle: () => void;
 }) => {
   const reduce = useReducedMotion();
-  const { category, when, title, org, blurb, detail } = milestone;
+  const [lightbox, setLightbox] = useState<number | null>(null);
+  const { category, when, title, org, blurb, detail, tags, media, link, now } = milestone;
   const expandable = !!detail;
+  const photos = expandable ? (media ?? []) : [];
+  const hasFoot = !!tags?.length || !!link;
 
   const Head = (
     <>
-      <span className="block min-w-0">
-        {/* Category chip (Overview only) + the date on phones, where the date
-            column is hidden. Nothing to show ⇒ the whole row drops out. */}
+      <LogoTile milestone={milestone} />
+      <span className="block min-w-0 flex-1">
+        {/* Category chip (Overview only), "Now", and the date on phones,
+            where the date column is hidden. Nothing to show ⇒ the row drops out. */}
         <span
           className={`mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 ${
-            showCategory ? "" : "sm:hidden"
+            showCategory || now ? "" : "sm:hidden"
           }`}
         >
           {showCategory && (
@@ -68,6 +113,16 @@ const TimelineEntry = ({
               style={{ background: c.bg, color: c.muted }}
             >
               {CATEGORY_LABELS[category]}
+            </span>
+          )}
+          {now && (
+            // Pink stays a 6px dot: pink text-xs on surface would fail AA.
+            <span
+              className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold"
+              style={{ background: c.bg, color: c.muted }}
+            >
+              <span aria-hidden className="size-1.5 rounded-full" style={{ background: c.accent }} />
+              Now
             </span>
           )}
           <span className="text-xs sm:hidden" style={{ color: c.muted }}>
@@ -101,6 +156,14 @@ const TimelineEntry = ({
     </>
   );
 
+  // Expand/collapse motion shared by the detail text and the photo row.
+  const reveal = {
+    initial: reduce ? { height: "auto" } : { height: 0 },
+    animate: { height: "auto" },
+    exit: { height: 0 },
+    transition: { duration: reduce ? 0 : 0.3, ease: EASE_SNAPPY },
+  };
+
   return (
     <li className="flex gap-4">
       {/* Date column — right-aligned against the rail (sm+). */}
@@ -114,49 +177,42 @@ const TimelineEntry = ({
       {/* Rail: line segment above the marker, the squircle marker (same shape
           language as the cards and buttons), line segment below. The
           row's bottom padding is inside this column's height, so the line runs
-          unbroken through the gap between cards. */}
+          unbroken through the gap between cards. Ongoing entries get a ring. */}
       <div aria-hidden className="flex flex-col items-center">
         <span className="h-6 w-0.5" style={{ background: first ? "transparent" : c.line }} />
         <span
           className="h-3 w-3 shrink-0 rounded-[4px]"
           style={{
             background: c.accent,
-            // The newest entry in view gets a ring.
-            ...(first && { outline: `2px solid ${c.accent}`, outlineOffset: 3 }),
+            ...(now && { outline: `2px solid ${c.accent}`, outlineOffset: 3 }),
           }}
         />
         <span className="w-0.5 flex-1" style={{ background: last ? "transparent" : c.line }} />
       </div>
 
       <div className={`min-w-0 flex-1 ${last ? "" : "pb-3"}`}>
-        <div
+        {/* The hover lift covers the WHOLE card (the "this expands" signal),
+            but the toggle is only the head + detail: the photos and the link
+            are their own controls, and a button can't contain them. */}
+        <motion.div
           className="rounded-2xl depth-card"
           style={{ background: c.surface }}
+          whileHover={expandable ? { backgroundColor: "#39413D" } : undefined} // surface + 5% white, solid so framer never fades the card itself
+          transition={{ duration: 0.2, ease: EASE_SNAPPY }}
         >
           {expandable ? (
-            // The WHOLE card is the toggle — the detail lives inside the
-            // button, so the hover lift and the click target always match the
-            // card's full (collapsed or expanded) size.
-            <motion.button
+            <button
               type="button"
               aria-expanded={open}
               onClick={onToggle}
-              whileHover={{ backgroundColor: "rgba(255,255,255,0.05)" }}
-              transition={{ duration: 0.2, ease: EASE_SNAPPY }}
-              className="group block w-full rounded-2xl p-5 text-left"
+              className={`group block w-full rounded-2xl p-5 text-left ${hasFoot || (open && photos.length) ? "pb-3" : ""}`}
             >
-              <span className="flex items-start justify-between gap-3">{Head}</span>
+              <span className="flex items-start gap-4">{Head}</span>
               <AnimatePresence initial={false}>
                 {open && (
-                  <motion.span
-                    className="block overflow-hidden"
-                    initial={reduce ? { height: "auto" } : { height: 0 }}
-                    animate={{ height: "auto" }}
-                    exit={{ height: 0 }}
-                    transition={{ duration: reduce ? 0 : 0.3, ease: EASE_SNAPPY }}
-                  >
+                  <motion.span className="block overflow-hidden" {...reveal}>
                     <span
-                      className="block max-w-[65ch] pt-3 text-sm leading-relaxed"
+                      className="block max-w-[65ch] pt-3 text-sm leading-relaxed sm:pl-14"
                       style={{ color: c.muted }}
                     >
                       {detail}
@@ -164,12 +220,76 @@ const TimelineEntry = ({
                   </motion.span>
                 )}
               </AnimatePresence>
-            </motion.button>
+            </button>
           ) : (
-            <div className="flex items-start justify-between gap-3 p-5">{Head}</div>
+            <div className={`flex items-start gap-4 p-5 ${hasFoot ? "pb-3" : ""}`}>{Head}</div>
           )}
-        </div>
+
+          <AnimatePresence initial={false}>
+            {open && photos.length > 0 && (
+              <motion.div className="overflow-hidden" {...reveal}>
+                <ul className={`grid grid-cols-4 gap-2 px-5 sm:pl-[4.75rem] ${hasFoot ? "pb-3" : "pb-5"}`}>
+                  {photos.map((m, i) => (
+                    <li key={m.src}>
+                      <motion.button
+                        type="button"
+                        aria-label={`View photo: ${m.alt}`}
+                        onClick={() => setLightbox(i)}
+                        initial="rest"
+                        whileHover={reduce ? undefined : "hover"}
+                        className="relative block aspect-[16/10] w-full overflow-hidden rounded-lg"
+                        style={{ background: c.bg, cursor: "zoom-in" }}
+                      >
+                        <motion.span
+                          className="absolute inset-0 block"
+                          variants={{ rest: { scale: 1 }, hover: { scale: 1.05 } }}
+                          transition={{ duration: 0.3, ease: EASE_SNAPPY }}
+                        >
+                          <Image src={m.src} alt="" fill sizes="160px" className="object-cover" draggable={false} />
+                        </motion.span>
+                      </motion.button>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {hasFoot && (
+            <div className="flex flex-wrap items-center gap-2 px-5 pb-5 sm:pl-[4.75rem]">
+              {tags?.map((t) => (
+                <span
+                  key={t}
+                  className="rounded-md px-2 py-0.5 text-xs"
+                  style={{ background: c.bg, color: c.muted }}
+                >
+                  {t}
+                </span>
+              ))}
+              {link && (
+                <span className="ml-auto pl-2">
+                  {link.href.startsWith("/") ? (
+                    <ArrowLink href={link.href}>{link.label}</ArrowLink>
+                  ) : (
+                    <ExternalLink href={link.href}>{link.label}</ExternalLink>
+                  )}
+                </span>
+              )}
+            </div>
+          )}
+        </motion.div>
       </div>
+
+      {photos.length > 0 && (
+        <Lightbox
+          open={lightbox !== null}
+          images={photos.map((m) => m.src)}
+          title={title}
+          index={lightbox ?? 0}
+          onIndex={(n) => setLightbox((n + photos.length) % photos.length)}
+          onClose={() => setLightbox(null)}
+        />
+      )}
     </li>
   );
 };
