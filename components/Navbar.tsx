@@ -3,12 +3,19 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { COLLAPSE_VH, requestHeroGlide } from "@/components/useHeroMotion";
 import { EASE_SNAPPY } from "@/lib/motion";
 
-/* Floating "dock" nav — a centred pill: monogram + divider + links with a
-   sliding active highlight, and a single coral CTA. Every item is a route;
-   the active pill follows the pathname. */
+/* Floating "dock" nav: monogram + divider + links with a sliding active
+   highlight, and a single coral CTA. Every item is a route; the active pill
+   follows the pathname.
+
+   On lg it docks: a compact bar the width of the left rail, sitting above the
+   hero card, so it never covers the right column and the content can start at
+   the top of the page. Off home it is always docked. On home it starts as the
+   centred pill over the big hero and slides into the dock once you scroll
+   (alongside the hero's own collapse). Below lg it is always the centred pill. */
 
 const LINKS = [
   { id: "home", label: "Home", href: "/" },
@@ -21,8 +28,28 @@ const MotionLink = motion.create(Link);
 // useLayoutEffect warns during SSR; this client component is still SSR'd.
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-export const Navbar = ({ brandVisible = true }: { brandVisible?: boolean }) => {
+// On home the nav docks once you head down past this, and undocks once you
+// head up past this far above the collapse point (see onScroll).
+const DOCK_AT = 24;
+// lg top edge: content starts here too, and the ~48px bar then ends 24px
+// above the rail card (top-28), the same gap the rail keeps at the bottom.
+const LG_TOP = 40;
+// Below this rail width the docked bar drops the divider and shortens the CTA.
+const TIGHT_RAIL = 370;
+
+export const Navbar = ({
+  brandVisible = true,
+  forceDock = false,
+  railW,
+}: {
+  brandVisible?: boolean;
+  /** Dock regardless of scroll (any route but home, or home held docked). */
+  forceDock?: boolean;
+  /** The rail track width, which the docked bar matches. */
+  railW: number;
+}) => {
   const pathname = usePathname();
+  const reduce = useReducedMotion();
   // "home" only on "/" exactly — on routes without a nav item (e.g. /contact)
   // no pill is active.
   const active =
@@ -30,21 +57,88 @@ export const Navbar = ({ brandVisible = true }: { brandVisible?: boolean }) => {
       ? "home"
       : LINKS.find((l) => l.href !== "/" && pathname.startsWith(l.href))?.id;
 
+  // Already on home, "Home" / "JP." don't re-navigate. In the big hero (not
+  // yet docked) they play the collapse, like the scroll-cue arrow; once
+  // docked they scroll back to the very top (the big hero): arriving from
+  // another tab lands docked, so that's the obvious way back up. The collapse
+  // only exists on lg with motion; elsewhere it's always back to the top.
+  // behavior "auto" follows the CSS (smooth, or instant under reduced motion).
+  const toTopIfHome = (e: React.MouseEvent) => {
+    if (pathname !== "/") return;
+    e.preventDefault();
+    const collapseAt = window.innerHeight * COLLAPSE_VH;
+    const inHero = lg && !reduce && window.scrollY < collapseAt - 1;
+    // The same glide as scrolling (falls back to a native scroll where there
+    // is no glide: phones, reduced motion).
+    if (requestHeroGlide(inHero ? "dock" : "top")) return;
+    window.scrollTo(
+      inHero ? { top: collapseAt, behavior: "smooth" } : { top: 0, behavior: "auto" }
+    );
+  };
+
+  // Geometry for the lg dock: page width (no scrollbar) and scroll state.
+  const [lg, setLg] = useState(false);
+  const [cw, setCw] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  // Natural width of the centred pill, so the dock morph animates from it.
+  const [natW, setNatW] = useState<number | null>(null);
+  // The first placement snaps; only later changes animate (else a repeat
+  // visit to a subpage would watch the nav slide from centre into the dock).
+  const [settled, setSettled] = useState(false);
+  const innerRef = useRef<HTMLDivElement>(null);
+
+  useIsoLayoutEffect(() => {
+    // Docked state follows the DIRECTION of travel through the collapse (the
+    // glide never rests part way): heading down it docks just past the top,
+    // heading up it undocks as soon as you leave the content top. A plain
+    // "scrollY > 24" undocked only at the very end of the glide up, so the
+    // nav trailed the hero opening.
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const openAt = window.innerHeight * COLLAPSE_VH - DOCK_AT;
+      if (y > lastY) setScrolled((d) => d || y > DOCK_AT);
+      else if (y < lastY) setScrolled((d) => d && y >= openAt);
+      lastY = y;
+    };
+    setScrolled(window.scrollY > DOCK_AT);
+    const onResize = () => {
+      setLg(window.matchMedia("(min-width: 1024px)").matches);
+      setCw(document.documentElement.clientWidth);
+    };
+    onResize();
+    const raf = requestAnimationFrame(() => requestAnimationFrame(() => setSettled(true)));
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+
+  const docked = lg && (forceDock || scrolled);
+  const tight = docked && railW < TIGHT_RAIL;
+
+  useIsoLayoutEffect(() => {
+    if (docked || !innerRef.current) return;
+    setNatW(innerRef.current.offsetWidth);
+  }, [docked, cw]);
+
+  // lg positions the nav by numbers (left + width) so it can morph between
+  // the centred pill and the dock; below lg the CSS centring does it.
+  const placed = lg && (docked || natW !== null);
+  // main: mx-auto max-w-[1400px] lg:px-8, so the rail starts here.
+  const railLeft = Math.max(0, (cw - 1400) / 2) + 32;
+  const box = docked
+    ? { top: LG_TOP, left: railLeft, width: railW }
+    : { top: LG_TOP, left: (cw - (natW ?? 0)) / 2, width: natW ?? 0 };
+
   // The active-pill slides by measuring the active item's layout offset and
   // animating transform-x + width on a single persistent element. offsetLeft /
   // offsetWidth are layout metrics, unaffected by window scroll — so unlike a
   // shared-layout (layoutId) FLIP, the slide can't be corrupted by the scroll
   // reset that fires on route navigation.
-  // Already on home: "Home" / "JP." scroll back to the very top (the big hero)
-  // instead of re-navigating. Arriving from another tab lands docked, so this
-  // is the obvious way back up. behavior "auto" follows the CSS (smooth, or
-  // instant under reduced motion).
-  const toTopIfHome = (e: React.MouseEvent) => {
-    if (pathname !== "/") return;
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: "auto" });
-  };
-
   const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const [pill, setPill] = useState<{ x: number; width: number } | null>(null);
 
@@ -53,44 +147,68 @@ export const Navbar = ({ brandVisible = true }: { brandVisible?: boolean }) => {
     setPill(el ? { x: el.offsetLeft, width: el.offsetWidth } : null);
   }, [active]);
 
-  // Position before paint on active change; the pill snaps on first mount
-  // (initial={false}) and springs only when its value changes while mounted.
-  useIsoLayoutEffect(measure, [measure]);
+  // Position before paint on active change (and when docking resizes the
+  // items); the pill snaps on first mount (initial={false}) and springs only
+  // when its value changes while mounted.
+  useIsoLayoutEffect(measure, [measure, docked, tight]);
 
-  // Re-measure if the nav reflows (e.g. viewport resize changes wrapping).
+  // Re-measure whenever the list resizes: viewport changes, and the dock
+  // morph, where the links stretch with the bar's width.
+  const listRef = useRef<HTMLUListElement>(null);
   useEffect(() => {
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    const el = listRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
   }, [measure]);
+
+  const morph = settled && !reduce ? { duration: 0.5, ease: EASE_SNAPPY } : { duration: 0 };
 
   return (
     <motion.nav
-      className="fixed left-1/2 top-6 z-[1000] -translate-x-1/2"
+      className={placed ? "fixed top-6 z-[1000]" : "fixed left-1/2 top-6 z-[1000] -translate-x-1/2"}
       initial={{ y: -24, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: EASE_SNAPPY }}
+      animate={placed ? { y: 0, opacity: 1, ...box } : { y: 0, opacity: 1 }}
+      transition={{ duration: 0.6, ease: EASE_SNAPPY, left: morph, width: morph, top: { duration: 0 } }}
     >
       {/* Solid surface dock — same material AND shape language as the section
-          cards (rounded-2xl); the links/CTA inside stay pills for hierarchy. */}
-      {/* One rhythm: every gap between items equals the dock's padding (4px on
-          phones, 8px from sm), so no two neighbours sit closer than the edge. */}
-      <div className="flex items-center gap-1 rounded-2xl bg-[#2F3733] p-1.5 depth-dock sm:gap-2 sm:p-2">
+          cards (rounded-2xl). One rhythm: every gap between items equals the
+          dock's padding (4px on phones and docked, 8px from sm), so no two
+          neighbours sit closer than the edge. */}
+      <div
+        ref={innerRef}
+        className={
+          docked
+            ? "flex w-full items-center gap-1 rounded-2xl bg-[#2F3733] p-1.5 depth-dock"
+            : `flex items-center gap-1 rounded-2xl bg-[#2F3733] p-1.5 depth-dock sm:gap-2 sm:p-2${placed ? " w-max" : ""}`
+        }
+      >
         <MotionLink
           href="/"
           onClick={toTopIfHome}
           aria-label="Home, Jack Preston"
           whileHover={{ backgroundColor: "rgba(255,255,255,0.12)" }}
           transition={{ duration: 0.2, ease: EASE_SNAPPY }}
-          className="rounded-[10px] px-2 py-2 font-display text-sm font-bold tracking-tight text-[#ECECEA] sm:px-4 sm:text-base"
+          className={
+            docked
+              ? "rounded-[10px] px-2.5 py-2 font-display text-sm font-bold tracking-tight text-[#ECECEA]"
+              : "rounded-[10px] px-2 py-2 font-display text-sm font-bold tracking-tight text-[#ECECEA] sm:px-4 sm:text-base"
+          }
           style={{ opacity: brandVisible ? 1 : 0 }}
         >
           <span data-brand>
             JP<span style={{ color: "#DB5461" }}>.</span>
           </span>
         </MotionLink>
-        <span className="hidden h-6 w-px bg-[#4A524C] sm:block" aria-hidden />
+        {!tight && <span className="hidden h-6 w-px bg-[#4A524C] sm:block" aria-hidden />}
 
-        <ul className="relative flex items-center gap-1 sm:gap-2">
+        {/* Docked, the links share the free width equally (a segmented row)
+            instead of bunching left with a dead gap before the CTA. */}
+        <ul
+          ref={listRef}
+          className={docked ? "relative flex flex-1 items-center gap-1" : "relative flex items-center gap-1 sm:gap-2"}
+        >
           {/* Sliding active highlight — one persistent element. */}
           {pill && (
             <motion.span
@@ -106,6 +224,7 @@ export const Navbar = ({ brandVisible = true }: { brandVisible?: boolean }) => {
             return (
               <li
                 key={link.id}
+                className={docked ? "flex-1" : undefined}
                 ref={(el) => {
                   itemRefs.current[link.id] = el;
                 }}
@@ -124,7 +243,11 @@ export const Navbar = ({ brandVisible = true }: { brandVisible?: boolean }) => {
                   animate={{ color: isActive ? "#ECECEA" : "#A6B0A8" }}
                   whileHover={{ backgroundColor: "rgba(255,255,255,0.12)", color: "#ECECEA" }}
                   transition={{ duration: 0.2, ease: EASE_SNAPPY }}
-                  className="relative block rounded-[10px] px-2 py-2 text-[13px] font-medium sm:px-5 sm:text-[15px]"
+                  className={
+                    docked
+                      ? "relative block rounded-[10px] px-2 py-2 text-center text-[13px] font-medium"
+                      : "relative block rounded-[10px] px-2 py-2 text-[13px] font-medium sm:px-5 sm:text-[15px]"
+                  }
                 >
                   {link.label}
                 </MotionLink>
@@ -135,14 +258,25 @@ export const Navbar = ({ brandVisible = true }: { brandVisible?: boolean }) => {
 
         <MotionLink
           href="/contact"
-          className="depth-cta whitespace-nowrap rounded-[10px] bg-[#DB5461] px-2.5 py-2 text-[13px] font-semibold text-[#10120F] sm:ml-1.5 sm:px-5 sm:text-[15px]"
+          className={
+            docked
+              ? "depth-cta whitespace-nowrap rounded-[10px] bg-[#DB5461] px-3 py-2 text-[13px] font-semibold text-[#10120F]"
+              : "depth-cta whitespace-nowrap rounded-[10px] bg-[#DB5461] px-2.5 py-2 text-[13px] font-semibold text-[#10120F] sm:ml-1.5 sm:px-5 sm:text-[15px]"
+          }
           whileHover={{ y: -2, filter: "brightness(1.08)" }}
           whileTap={{ scale: 0.97 }}
         >
-          {/* Full label everywhere it fits; the shorter one only on the
-              narrowest phones (≤359px) so the pill never clips. */}
-          <span className="hidden max-[359px]:inline">Talk</span>
-          <span className="max-[359px]:hidden">Let&apos;s talk</span>
+          {/* Full label everywhere it fits; the shorter one on the narrowest
+              phones (≤359px) and in a tight dock (short viewports narrow the
+              rail) so the bar never clips. */}
+          {tight ? (
+            "Talk"
+          ) : (
+            <>
+              <span className="hidden max-[359px]:inline">Talk</span>
+              <span className="max-[359px]:hidden">Let&apos;s talk</span>
+            </>
+          )}
         </MotionLink>
       </div>
     </motion.nav>

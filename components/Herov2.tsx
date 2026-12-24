@@ -16,6 +16,7 @@ import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { c } from "@/components/palette";
 import {
   COLLAPSE_VH,
+  requestHeroGlide,
   HERO_PAD,
   PORTRAIT_BIG,
   PORTRAIT_SMALL,
@@ -174,9 +175,22 @@ type HeadlineParts = {
    Hero): resizing the type every scroll frame re-laid-out and repainted the
    text, which jittered in Safari. Plain divs, so the entrance stagger still
    sees the motion items as its variant children. */
-const Headline = ({ home, parts }: { home: boolean; parts?: HeadlineParts }) => {
+const Headline = ({
+  home,
+  parts,
+  entered = false,
+}: {
+  home: boolean;
+  parts?: HeadlineParts;
+  entered?: boolean;
+}) => {
   // The name is the page h1 only on the home page; subpages carry their own.
+  // Swapping the tag remounts the name on every change to or from home, and a
+  // remounted variant child replays its entrance (blinks out, drops 10px,
+  // rises back). So once the intro entrance has played, a remounted name
+  // starts at its final state (initial={false}).
   const Name = home ? "h1" : "p";
+  const nameInitial = entered ? false : undefined;
   return (
   <>
     <div ref={parts?.eyebrow} className="origin-top-left">
@@ -196,10 +210,10 @@ const Headline = ({ home, parts }: { home: boolean; parts?: HeadlineParts }) => 
         fontSize: "calc(var(--hero-name, 4.2) * 1em)",
       }}
     >
-      <motion.span variants={entranceItem} className="block whitespace-nowrap">
+      <motion.span variants={entranceItem} initial={nameInitial} className="block whitespace-nowrap">
         Jack
       </motion.span>
-      <motion.span variants={entranceItem} className="block whitespace-nowrap">
+      <motion.span variants={entranceItem} initial={nameInitial} className="block whitespace-nowrap">
         Preston<span style={{ color: "var(--hero-dot)" }}>.</span>
       </motion.span>
     </Name>
@@ -342,6 +356,8 @@ export const Hero = ({
 }) => {
   const { enabled, dock, dockedHc, scales, bigHc, cardWidth, cardX, bigCardW } =
     useHeroMotion(home && !held);
+  // The headline's entrance stagger has played (see Headline: nameInitial).
+  const [entered, setEntered] = useState(false);
 
   // Dye-on-dock: at the top the card is DARK with the pink held in the portrait
   // square + the full stop (the original accent discipline); scrolling dyes the
@@ -665,9 +681,13 @@ export const Hero = ({
               variants={entranceGroup}
               initial="hidden"
               animate={revealed ? "show" : "hidden"}
+              onAnimationComplete={(def) => {
+                if (def === "show") setEntered(true);
+              }}
             >
               <Headline
                 home={home}
+                entered={entered}
                 parts={{ eyebrow: eyebrowRef, name: nameRef, rest: restRef }}
               />
             </motion.div>
@@ -756,12 +776,11 @@ export const Hero = ({
             <motion.button
               type="button"
               aria-label="Scroll to content"
-              onClick={() =>
-                window.scrollTo({
-                  top: window.innerHeight * COLLAPSE_VH,
-                  behavior: "smooth",
-                })
-              }
+              onClick={() => {
+                if (!requestHeroGlide("dock")) {
+                  window.scrollTo({ top: window.innerHeight * COLLAPSE_VH, behavior: "smooth" });
+                }
+              }}
               whileHover={{ scale: 1.12 }}
               whileTap={{ scale: 0.95 }}
               transition={{ duration: 0.2, ease: EASE_SNAPPY }}
