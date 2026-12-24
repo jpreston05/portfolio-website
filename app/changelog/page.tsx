@@ -32,12 +32,14 @@ export default function ChangelogPage() {
       <div className="flex flex-col gap-6 lg:gap-8">
         {byMonth().map((g) => (
           <SectionCard key={g.key} title={g.month}>
-            <ol>
-              {g.releases.map((r, i) => (
+            {/* Each day is its own sub-box (surface2 + the neutral ring), like
+                the featured project cards, not hairline rows. */}
+            <ol className="flex flex-col gap-3">
+              {g.releases.map((r) => (
                 <li
                   key={r.date}
-                  className="grid gap-1 py-5 first:pt-0 last:pb-0 sm:grid-cols-[72px_1fr] sm:gap-4"
-                  style={i > 0 ? { borderTop: `1px solid ${c.line}` } : undefined}
+                  className="depth-ring grid gap-1 rounded-xl p-4 sm:grid-cols-[72px_1fr] sm:gap-4 sm:p-5"
+                  style={{ background: c.surface2 }}
                 >
                   <time
                     dateTime={r.date}

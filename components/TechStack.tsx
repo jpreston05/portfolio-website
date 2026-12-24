@@ -12,16 +12,20 @@ const groups = [
 
 export const TechStack = () => (
   <SectionCard id="tech" title="Tech stack">
-    <div className="flex flex-col gap-6">
+    {/* Each group is its own sub-box (surface2 + the neutral ring), like the
+        featured project cards; the chips inside drop to the dark chip tone
+        (as on timeline tags) so they still read against it. Flat: they
+        aren't clickable. */}
+    <div className="flex flex-col gap-3">
       {groups.map((g) => (
-        <div key={g.label}>
+        <div key={g.label} className="depth-ring rounded-xl p-4" style={{ background: c.surface2 }}>
           <Label>{g.label}</Label>
           <div className="flex flex-wrap gap-2">
             {g.items.map((item) => (
               <span
                 key={item}
-                className="rounded-lg px-3 py-1.5 text-sm transition-colors hover:text-[#ECECEA]"
-                style={{ background: c.surface2, color: c.muted }}
+                className="rounded-lg px-3 py-1.5 text-sm"
+                style={{ background: c.bg, color: c.muted }}
               >
                 {item}
               </span>

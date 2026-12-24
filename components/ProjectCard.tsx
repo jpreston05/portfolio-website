@@ -145,11 +145,9 @@ export const ProjectCard = ({
 
         {(links.github || links.live || story) && (
           // mt-auto pins the link row to the card floor so rows of cards align.
-          <div className="mt-auto pt-4">
-            <div
-              className="flex flex-wrap items-center gap-5 pt-3"
-              style={{ borderTop: `1px solid ${c.line}` }}
-            >
+          // No hairline above it: spacing alone separates it.
+          <div className="mt-auto pt-5">
+            <div className="flex flex-wrap items-center gap-5">
               {links.github && <ExternalLink href={links.github}>GitHub</ExternalLink>}
               {links.live && <ExternalLink href={links.live}>Live</ExternalLink>}
               {story && (
