@@ -18,12 +18,14 @@ export const WhatsNew = () => {
           Updated {notices[0].when}
         </p>
       </div>
-      <ul>
+      {/* Each notice is its own sub-box (surface2 + the neutral ring), the
+          same treatment as the featured project cards, not hairline rows. */}
+      <ul className="flex flex-col gap-2">
         {notices.map((n, i) => (
           <li
             key={`${n.when}-${n.text}`}
-            className="flex gap-4 py-3 text-sm last:pb-0"
-            style={i > 0 ? { borderTop: `1px solid ${c.line}` } : undefined}
+            className="depth-ring flex gap-4 rounded-xl px-4 py-3 text-sm"
+            style={{ background: c.surface2 }}
           >
             <span className="w-20 shrink-0 tabular-nums" style={{ color: c.muted }}>
               {n.when}

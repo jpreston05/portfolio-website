@@ -23,7 +23,7 @@ export const SectionCard = ({
   return (
   <motion.section
     id={id}
-    className={`scroll-mt-28 rounded-2xl p-6 depth-card sm:p-8 ${className}`}
+    className={`scroll-mt-28 lg:scroll-mt-10 rounded-2xl p-6 depth-card sm:p-8 ${className}`}
     style={{ background: c.surface }}
     initial={{ opacity: 0, y: reduce ? 0 : 8 }}
     whileInView={{ opacity: 1, y: 0 }}

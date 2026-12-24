@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useReducedMotion, useScroll, useTransform } from "framer-motion";
+import {
+  animate,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 
 /* Single source of truth for the hero-collapse motion. Both the hero card
    (Herov2) and the right column (page.tsx) call this so the card's width and
@@ -14,6 +20,18 @@ export const RAIL_W = 400; // docked card width at full scale (tall viewports)
 // column's trailing sticky-spacer height in page.tsx so the slide-in finishes
 // exactly when the sticky pin releases.
 export const COLLAPSE_VH = 0.5;
+
+/* Ask home's glide (app/page.tsx) to play the collapse ("dock") or open the
+   big hero ("top"): the scroll cue and the nav's Home / JP. use it, so every
+   way of moving through the hero has the same motion. Returns false when no
+   glide is listening (phones, reduced motion, held, off home): the caller
+   then scrolls natively. */
+export const HERO_GLIDE_EVENT = "heroglide";
+export type HeroGlideTarget = "dock" | "top";
+export const requestHeroGlide = (to: HeroGlideTarget): boolean =>
+  !window.dispatchEvent(
+    new CustomEvent<HeroGlideTarget>(HERO_GLIDE_EVENT, { detail: to, cancelable: true })
+  );
 export const PORTRAIT_BIG = 560; // portrait width (px) at the big hero state
 export const PORTRAIT_SMALL = 250; // portrait width (px) when docked
 // Big card geometry. Height is a fraction of the docked rail height, floored at
@@ -91,6 +109,12 @@ const dockedHcFor = (vh: number) => (vh || 800) - NAVBAR - 2 * HERO_PAD;
 export const railWidth = (vh: number, enabled: boolean) =>
   enabled ? dockedScales(dockedHcFor(vh)).railW : RAIL_W;
 
+// Leaving home mid-collapse: the card glides into the dock. An ease-in-out,
+// not the snappy UI curve: that one front-loads ~80% of the motion into the
+// first ~150ms, which read as a snap, not the collapse you'd see scrolling.
+export const DOCK_OUT_S = 0.9;
+export const DOCK_OUT_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
+
 // Horizontal padding outside the max-w container (lg:px-8) — used to size EXTRA.
 const CONTAINER_PAD = 64; // 2 * 2rem
 
@@ -102,11 +126,27 @@ export function useHeroMotion(collapsing = true) {
   const { enabled, vh, iw } = useViewport();
 
   // Window scroll is reliably 0 at the very top. dock: 0 = big, 1 = docked.
+  // While collapsing it follows scroll. When collapsing stops (navigating away
+  // from home) a card that is still big or mid-collapse GLIDES into the dock
+  // rather than snapping; the other routes can't scroll it back open.
   const { scrollY } = useScroll();
   const intro = (vh || 800) * COLLAPSE_VH;
-  const dock = useTransform(scrollY, (y) =>
-    collapsing ? Math.max(0, Math.min(1, y / intro)) : 1
-  );
+  const dock = useMotionValue(collapsing ? 0 : 1);
+  useEffect(() => {
+    if (!collapsing) {
+      if (enabled && dock.get() < 1) {
+        const glide = animate(dock, 1, { duration: DOCK_OUT_S, ease: DOCK_OUT_EASE });
+        return () => glide.stop();
+      }
+      dock.set(1);
+      return;
+    }
+    const target = (y: number) => Math.max(0, Math.min(1, y / intro));
+    dock.set(target(scrollY.get()));
+    // dock follows scroll exactly; on home the scroll itself is driven by the
+    // glide (page.tsx), so the collapse never rests part way.
+    return scrollY.on("change", (y) => dock.set(target(y)));
+  }, [collapsing, enabled, intro, dock, scrollY]);
 
   // Card content-box heights (px): docked = the full rail, big = see above.
   const dockedHc = dockedHcFor(vh);
@@ -130,9 +170,12 @@ export function useHeroMotion(collapsing = true) {
   const cardX = useTransform(dock, [0, 1], [shift, 0]);
   const contentX = useTransform(dock, [0, 1], [shift + bigCardW - railW, 0]);
 
-  // Fade in over the collapse range. (Vertical hold is native sticky in page.tsx,
-  // not a transform — transforms lag native scroll and visibly jitter.)
-  const contentOpacity = useTransform(scrollY, [0, intro], [0, 1], { clamp: true });
+  // Fade in over the collapse. Off dock, not scroll: identical on home (dock
+  // is scroll / intro, clamped) and it also tracks the glide when leaving
+  // home, where SiteChrome slides the next page in with the same values.
+  // (Vertical hold is native sticky in page.tsx, not a transform — transforms
+  // lag native scroll and visibly jitter.)
+  const contentOpacity = dock;
 
   return {
     enabled,

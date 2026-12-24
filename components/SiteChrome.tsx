@@ -15,7 +15,7 @@ import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Herov2";
 import { Navbar } from "@/components/Navbar";
 import { Preloader } from "@/components/Preloader";
-import { railWidth, useViewport } from "@/components/useHeroMotion";
+import { railWidth, useHeroMotion, useViewport } from "@/components/useHeroMotion";
 
 /* Persistent site chrome. The Navbar renders ONCE here (inside layout.tsx) and
    survives route changes — so the active-pill layoutId FLIPs smoothly between
@@ -47,6 +47,7 @@ export const useIntro = (): IntroState => {
 // which triggers its own re-render via setState).
 const emptySubscribe = () => () => {};
 
+
 export const SiteChrome = ({ children }: { children: ReactNode }) => {
   // The rail track follows the docked card's width, which narrows on short
   // viewports along with its type (see dockedScales).
@@ -55,6 +56,7 @@ export const SiteChrome = ({ children }: { children: ReactNode }) => {
   const [revealContent, setRevealContent] = useState(false);
   const [navBrandShown, setNavBrandShown] = useState(false);
   const [intro, setIntro] = useState(true);
+
 
   // Read via useSyncExternalStore so the server render (false) and the client
   // value can differ without a hydration error.
@@ -84,6 +86,13 @@ export const SiteChrome = ({ children }: { children: ReactNode }) => {
   if (!isHome && !heroHeld) setHeroHeld(true);
   const releaseHero = useCallback(() => setHeroHeld(false), []);
 
+  // Leaving home mid-hero, the card glides into the dock (useHeroMotion). The
+  // next page rides in beside it exactly like home's content does on scroll:
+  // tracking the card's right edge at a constant gap and fading in. This
+  // instance runs the same glide as the Hero's (same commit, same curve), so
+  // the two stay in step. On home, page.tsx applies these to its own content.
+  const { enabled: morphs, contentX, contentOpacity } = useHeroMotion(isHome && !heroHeld);
+
   const onReveal = () => setRevealContent(true);
   const onDone = () => {
     // Flag AFTER the intro completes — flagging at mount would flip
@@ -103,14 +112,15 @@ export const SiteChrome = ({ children }: { children: ReactNode }) => {
         releaseHero,
       }}
     >
-      <Navbar brandVisible={brandVisible} />
+      <Navbar brandVisible={brandVisible} forceDock={!isHome || heroHeld} railW={railW} />
 
       {/* The shared page frame: left rail (the hero card) + right column (the
           route's content) + footer. Mounted once, so the rail persists across
           routes exactly like the nav. Opacity is gated on the intro reveal.
-          Vertical rhythm: nav bottom at 80px; content starts 24px below
-          (lg: top-28 = 112px, a 32px gap matching the column and card gaps;
-          below lg, 104px) and the rail keeps 24px at the viewport bottom. */}
+          Vertical rhythm: below lg the nav floats over the content, which
+          starts 104px down. On lg the nav docks above the rail (Navbar), so
+          the right column starts near the top (40px, level with the docked
+          nav, which ends 24px above the rail); the rail stays at top-28. */}
       <motion.div
         data-page-reveal
         className="relative z-10 flex min-h-screen w-full flex-col overflow-x-clip"
@@ -119,7 +129,7 @@ export const SiteChrome = ({ children }: { children: ReactNode }) => {
         transition={{ duration: 0.6, ease: "easeOut" }}
       >
         <main
-          className="mx-auto grid w-full max-w-[1400px] flex-1 gap-6 px-4 pb-6 pt-26 sm:px-6 lg:pt-28 lg:grid-cols-[var(--rail-w)_1fr] lg:gap-8 lg:px-8"
+          className="mx-auto grid w-full max-w-[1400px] flex-1 gap-6 px-4 pb-6 pt-26 sm:px-6 lg:pt-10 lg:grid-cols-[var(--rail-w)_1fr] lg:gap-8 lg:px-8"
           style={{ "--rail-w": `${railW}px` } as CSSProperties}
         >
           {/* LEFT RAIL — collapsing hero on home, pinned docked card elsewhere.
@@ -146,10 +156,13 @@ export const SiteChrome = ({ children }: { children: ReactNode }) => {
               in Footer parks it at the column floor on short pages. main's
               pb-6 matches the rail's 24px bottom gap, so nothing shifts at the
               very end of the scroll. */}
-          <div className="flex min-w-0 flex-col">
+          <motion.div
+            className="flex min-w-0 flex-col"
+            style={morphs && !isHome ? { x: contentX, opacity: contentOpacity } : undefined}
+          >
             {children}
             <Footer />
-          </div>
+          </motion.div>
         </main>
       </motion.div>
 
