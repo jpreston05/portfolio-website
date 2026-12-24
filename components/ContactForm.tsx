@@ -110,7 +110,7 @@ export const ContactForm = () => {
         required
         value={formData.message}
         onChange={handleInputChange}
-        className={`${fieldClass} min-h-[140px] flex-1 resize-y`}
+        className={`${fieldClass} min-h-[140px] flex-1 resize-none`}
       />
       {/* heroInk, not bg, for text on pink — bg is 4.36:1, heroInk 4.89:1 AA. */}
       <motion.button
