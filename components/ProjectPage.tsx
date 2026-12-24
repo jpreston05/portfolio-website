@@ -212,7 +212,7 @@ export const ProjectPage = ({ slug }: { slug: string }) => {
 
   return (
     <motion.div
-      className="mx-auto w-full max-w-[960px] lg:mx-0"
+      className="w-full"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
