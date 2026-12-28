@@ -11,6 +11,13 @@ export type Release = {
 
 export const changelog: Release[] = [
   {
+    date: "2026-12-28",
+    title: "Room for unfinished work",
+    changes: [
+      "The projects page can now show what I'm building and planning, kept apart from what's finished",
+    ],
+  },
+  {
     date: "2026-12-24",
     title: "Docked nav and a gliding hero",
     changes: [

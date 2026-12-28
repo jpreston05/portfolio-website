@@ -1,7 +1,8 @@
 /* Single source of truth for projects. The home page's FeaturedProjects and
    the /projects page both read from here — tag a project `featured: true` and
    it appears on the home page; no duplicated copy anywhere. `category` drives
-   the filter buttons on the /projects page. */
+   the filter buttons on the /projects page. `status` moves an entry to that
+   page's "In the works" view; delete the line once the project ships. */
 
 export type ProjectCategory = "personal" | "hackathon" | "other";
 
@@ -26,6 +27,7 @@ export type ProjectStory = {
 export type Project = {
   slug: string;
   title: string;
+  status?: "in-progress"; // omit ⇒ built
   category: ProjectCategory; // filter grouping on the /projects page
   event?: string; // shown after the category, e.g. "WDCC x SESA 2025"
   tagline: string; // one-liner under the title
@@ -40,6 +42,14 @@ export type Project = {
   images: string[];
   featured: boolean; // true ⇒ home FeaturedProjects + a pink ring and full stop on /projects
   story?: ProjectStory; // set ⇒ a /projects/<slug> page + a card link to it
+};
+
+/* An idea I haven't started: one line in the "Planned" list, nothing else. */
+export type PlannedProject = {
+  slug: string;
+  title: string;
+  status: "planned";
+  tagline: string; // why I want to build it
 };
 
 /* Every screenshot of a build, view by view: what a card's lightbox shows. */
@@ -110,14 +120,14 @@ const LEETCODE_STORY: ProjectStory = {
   ],
 };
 
-// Display labels// Display labels for the filter buttons (the "All" pill is added in the UI).
+// Display labels for the filter buttons (the "All" pill is added in the UI).
 export const CATEGORY_LABELS: Record<ProjectCategory, string> = {
   personal: "Personal",
   hackathon: "Hackathon",
   other: "Other",
 };
 
-export const projects: Project[] = [
+const entries: (Project | PlannedProject)[] = [
   {
     slug: "leetcode-tracker",
     title: "LeetCode Tracker",
@@ -235,7 +245,18 @@ export const projects: Project[] = [
   },
 ];
 
-export const featuredProjects = projects.filter((p) => p.featured);
+const isPlanned = (p: Project | PlannedProject): p is PlannedProject =>
+  p.status === "planned";
+
+const MAX_PLANNED = 3; // a short list of real intentions, not a wishlist
+
+// Everything with code behind it, finished or not.
+export const projects = entries.filter((p): p is Project => !isPlanned(p));
+export const builtProjects = projects.filter((p) => !p.status);
+export const inProgressProjects = projects.filter((p) => p.status === "in-progress");
+export const plannedProjects = entries.filter(isPlanned).slice(0, MAX_PLANNED);
+
+export const featuredProjects = builtProjects.filter((p) => p.featured);
 
 /* 1-2 letter monogram from a title, for the fallback thumbnail on image-less
    cards. Skips leading non-alpha words ("2025 Red Bull …" → "RB"). */
