@@ -4,8 +4,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { COLLAPSE_VH, requestHeroGlide } from "@/components/useHeroMotion";
+import { COLLAPSE_VH, LG_QUERY, requestHeroGlide } from "@/components/useHeroMotion";
 import { EASE_SNAPPY } from "@/lib/motion";
+import { c } from "@/components/palette";
 
 /* Floating "dock" nav: monogram + divider + links with a sliding active
    highlight, and a single coral CTA. Every item is a route; the active pill
@@ -103,7 +104,7 @@ export const Navbar = ({
     };
     setScrolled(window.scrollY > DOCK_AT);
     const onResize = () => {
-      setLg(window.matchMedia("(min-width: 1024px)").matches);
+      setLg(window.matchMedia(LG_QUERY).matches);
       // offsetWidth, not clientWidth: on a page too short to scroll, clientWidth
       // still counts the reserved scrollbar gutter (globals.css).
       setCw(document.documentElement.offsetWidth);
@@ -130,7 +131,7 @@ export const Navbar = ({
   // lg positions the nav by numbers (left + width) so it can morph between
   // the centred pill and the dock; below lg the CSS centring does it.
   const placed = lg && (docked || natW !== null);
-  // main: mx-auto max-w-[1400px] lg:px-8, so the rail starts here.
+  // main: mx-auto max-w-[1400px] lg:px-[32px], so the rail starts here.
   const railLeft = Math.max(0, (cw - 1400) / 2) + 32;
   const box = docked
     ? { top: LG_TOP, left: railLeft, width: railW }
@@ -177,45 +178,47 @@ export const Navbar = ({
       {/* Solid surface dock — same material AND shape language as the section
           cards (rounded-2xl). One rhythm: every gap between items equals the
           dock's padding (4px on phones and docked, 8px from sm), so no two
-          neighbours sit closer than the edge. */}
+          neighbours sit closer than the edge. Docked, the spacing is in px:
+          the bar matches the rail's px width, and rem padding pushed the CTA
+          out of it for visitors with enlarged browser text. */}
       <div
         ref={innerRef}
         className={
           docked
-            ? "flex w-full items-center gap-1 rounded-2xl bg-[#2F3733] p-1.5 depth-dock"
-            : `flex items-center gap-1 rounded-2xl bg-[#2F3733] p-1.5 depth-dock sm:gap-2 sm:p-2${placed ? " w-max" : ""}`
+            ? "flex w-full items-center gap-[4px] rounded-[16px] bg-surface p-[6px] depth-dock"
+            : `flex items-center gap-1 rounded-2xl bg-surface p-1.5 depth-dock sm:gap-2 sm:p-2${placed ? " w-max" : ""}`
         }
       >
         <MotionLink
           href="/"
           onClick={toTopIfHome}
-          aria-label="Home, Jack Preston"
+          aria-label="JP. Jack Preston, home"
           whileHover={{ backgroundColor: "rgba(255,255,255,0.12)" }}
           transition={{ duration: 0.2, ease: EASE_SNAPPY }}
           className={
             docked
-              ? "rounded-[10px] px-2.5 py-2 font-display text-sm font-bold tracking-tight text-[#ECECEA]"
-              : "rounded-[10px] px-2 py-2 font-display text-sm font-bold tracking-tight text-[#ECECEA] sm:px-4 sm:text-base"
+              ? "rounded-[10px] px-[10px] py-[8px] font-display text-[14px] leading-[20px] font-bold tracking-tight text-ink"
+              : "rounded-[10px] px-2 py-2 font-display text-sm font-bold tracking-tight text-ink sm:px-4 sm:text-base"
           }
           style={{ opacity: brandVisible ? 1 : 0 }}
         >
           <span data-brand>
-            JP<span style={{ color: "#DB5461" }}>.</span>
+            JP<span style={{ color: c.accent }}>.</span>
           </span>
         </MotionLink>
-        {!tight && <span className="hidden h-6 w-px bg-[#4A524C] sm:block" aria-hidden />}
+        {!tight && <span className="hidden h-6 w-px bg-line sm:block" aria-hidden />}
 
         {/* Docked, the links share the free width equally (a segmented row)
             instead of bunching left with a dead gap before the CTA. */}
         <ul
           ref={listRef}
-          className={docked ? "relative flex flex-1 items-center gap-1" : "relative flex items-center gap-1 sm:gap-2"}
+          className={docked ? "relative flex flex-1 items-center gap-[4px]" : "relative flex items-center gap-1 sm:gap-2"}
         >
           {/* Sliding active highlight — one persistent element. */}
           {pill && (
             <motion.span
               aria-hidden
-              className="depth-chip absolute inset-y-0 left-0 rounded-[10px] bg-[#3A423D]"
+              className="depth-chip absolute inset-y-0 left-0 rounded-[10px] bg-surface-2"
               initial={false}
               animate={{ x: pill.x, width: pill.width }}
               transition={{ type: "spring", stiffness: 400, damping: 35 }}
@@ -242,12 +245,12 @@ export const Navbar = ({
                   // as the link you just clicked became active (active item
                   // stayed grey). Animating to the state colour fixes it.
                   initial={false}
-                  animate={{ color: isActive ? "#ECECEA" : "#A6B0A8" }}
-                  whileHover={{ backgroundColor: "rgba(255,255,255,0.12)", color: "#ECECEA" }}
+                  animate={{ color: isActive ? c.text : c.muted }}
+                  whileHover={{ backgroundColor: "rgba(255,255,255,0.12)", color: c.text }}
                   transition={{ duration: 0.2, ease: EASE_SNAPPY }}
                   className={
                     docked
-                      ? "relative block rounded-[10px] px-2 py-2 text-center text-[13px] font-medium"
+                      ? "relative block rounded-[10px] px-[8px] py-[8px] text-center text-[13px] font-medium"
                       : "relative block rounded-[10px] px-2 py-2 text-[13px] font-medium sm:px-5 sm:text-[15px]"
                   }
                 >
@@ -262,8 +265,8 @@ export const Navbar = ({
           href="/contact"
           className={
             docked
-              ? "depth-cta whitespace-nowrap rounded-[10px] bg-[#DB5461] px-3 py-2 text-[13px] font-semibold text-[#10120F]"
-              : "depth-cta whitespace-nowrap rounded-[10px] bg-[#DB5461] px-2.5 py-2 text-[13px] font-semibold text-[#10120F] sm:ml-1.5 sm:px-5 sm:text-[15px]"
+              ? "depth-cta whitespace-nowrap rounded-[10px] bg-accent px-[12px] py-[8px] text-[13px] font-semibold text-hero-ink"
+              : "depth-cta whitespace-nowrap rounded-[10px] bg-accent px-2.5 py-2 text-[13px] font-semibold text-hero-ink sm:ml-1.5 sm:px-5 sm:text-[15px]"
           }
           whileHover={{ y: -2, filter: "brightness(1.08)" }}
           whileTap={{ scale: 0.97 }}

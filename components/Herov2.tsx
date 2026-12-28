@@ -79,13 +79,13 @@ const Action = ({
     style={{ color: c.muted, background: c.bg }}
   >
     <span
-      className={`transition-colors duration-200 group-hover:text-[#ECECEA] ${
+      className={`transition-colors duration-200 group-hover:text-ink ${
         boxy ? "text-[1.45em]" : "text-[1.1em]"
       }`}
     >
       {icon}
     </span>
-    <span className="transition-colors duration-200 group-hover:text-[#ECECEA]">
+    <span className="transition-colors duration-200 group-hover:text-ink">
       {label}
     </span>
   </motion.a>

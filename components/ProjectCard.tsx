@@ -95,7 +95,9 @@ export const ProjectCard = ({
           className="flex aspect-[16/10] w-full items-center justify-center rounded-xl"
           style={{ background: c.bg }}
         >
+          {/* Decorative: the title is right below. */}
           <span
+            aria-hidden
             className="text-6xl font-black leading-none"
             style={{ color: "rgba(236,236,234,0.08)" }}
           >
@@ -114,7 +116,7 @@ export const ProjectCard = ({
           {title}
           <span style={{ color: c.accent }}>.</span>
         </Heading>
-        <p className="mt-1.5 text-sm leading-relaxed" style={{ color: c.muted }}>
+        <p className="mt-1.5 text-sm leading-relaxed text-pretty" style={{ color: c.muted }}>
           {tagline}
         </p>
 
@@ -153,10 +155,10 @@ export const ProjectCard = ({
               {story && (
                 <MotionLink
                   href={`/projects/${slug}`}
-                  whileHover={{ x: 3, color: "#DB5461" }}
+                  whileHover={{ x: 3, color: c.accent }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ duration: 0.2, ease: EASE_SNAPPY }}
-                  className="ml-auto inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-[#A6B0A8]"
+                  className="ml-auto inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-muted"
                 >
                   How it evolved
                   <FiArrowRight aria-hidden />

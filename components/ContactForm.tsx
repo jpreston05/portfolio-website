@@ -10,9 +10,12 @@ import { EASE_SNAPPY } from "@/lib/motion";
 /* The contact form — rendered on the /contact page.
    Sends via EmailJS (the public key is passed per-send, so no init needed). */
 
+// The neutral ring outlines the empty boxes; focus is the global accent outline.
 const fieldClass =
-  "rounded-lg bg-[#3A423D] p-3.5 text-base text-[#ECECEA] transition-shadow " +
-  "placeholder:text-[#A6B0A8] focus:outline-none focus:ring-2 focus:ring-[#DB5461]";
+  "rounded-lg bg-surface-2 p-3.5 text-base text-ink depth-ring";
+
+// Same look as <Label>, on a real <label>.
+const labelClass = "text-xs font-semibold text-muted";
 
 export const ContactForm = () => {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
@@ -68,50 +71,52 @@ export const ContactForm = () => {
     // flex-1 + the textarea's flex-1: when the card around the form is taller
     // than the form needs (on /contact it stretches to match the cards beside
     // it), the message box absorbs the extra height.
-    <form className="flex flex-1 flex-col gap-3" onSubmit={handleSubmit}>
-      {/* Labels are visually hidden (the placeholders carry the visual design)
-          but real, so the fields keep their names for screen readers and after
-          the placeholder disappears mid-typing. */}
-      <label htmlFor="contact-name" className="sr-only">
-        Your name
-      </label>
-      <input
-        id="contact-name"
-        type="text"
-        name="name"
-        placeholder="Your name…"
-        autoComplete="name"
-        required
-        value={formData.name}
-        onChange={handleInputChange}
-        className={fieldClass}
-      />
-      <label htmlFor="contact-email" className="sr-only">
-        Your email
-      </label>
-      <input
-        id="contact-email"
-        type="email"
-        name="email"
-        placeholder="Your email…"
-        autoComplete="email"
-        required
-        value={formData.email}
-        onChange={handleInputChange}
-        className={fieldClass}
-      />
-      <label htmlFor="contact-message" className="sr-only">
-        Your message
-      </label>
-      <textarea
-        id="contact-message"
-        name="message"
-        placeholder="Your message…"
-        required
-        value={formData.message}
-        onChange={handleInputChange}
-        className={`${fieldClass} min-h-[140px] flex-1 resize-none`}
-      />
+    <form className="flex flex-1 flex-col gap-4" onSubmit={handleSubmit}>
+      {/* Visible labels, not placeholders: a placeholder vanishes as soon as
+          you type, so there was nothing left to check your answers against. */}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="contact-name" className={labelClass}>
+          Your name
+        </label>
+        <input
+          id="contact-name"
+          type="text"
+          name="name"
+          autoComplete="name"
+          required
+          value={formData.name}
+          onChange={handleInputChange}
+          className={fieldClass}
+        />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="contact-email" className={labelClass}>
+          Your email
+        </label>
+        <input
+          id="contact-email"
+          type="email"
+          name="email"
+          autoComplete="email"
+          required
+          value={formData.email}
+          onChange={handleInputChange}
+          className={fieldClass}
+        />
+      </div>
+      <div className="flex flex-1 flex-col gap-1.5">
+        <label htmlFor="contact-message" className={labelClass}>
+          Your message
+        </label>
+        <textarea
+          id="contact-message"
+          name="message"
+          required
+          value={formData.message}
+          onChange={handleInputChange}
+          className={`${fieldClass} min-h-[140px] flex-1 resize-none`}
+        />
+      </div>
       {/* heroInk, not bg, for text on pink — bg is 4.36:1, heroInk 4.89:1 AA. */}
       <motion.button
         type="submit"
@@ -122,7 +127,7 @@ export const ContactForm = () => {
         disabled={formStatus.submitting}
         aria-busy={formStatus.submitting}
       >
-        {formStatus.submitting ? "Sending…" : "Send Message"}
+        {formStatus.submitting ? "Sending…" : "Send message"}
       </motion.button>
 
       {formStatus.message && (
@@ -157,9 +162,9 @@ export const ContactForm = () => {
         Prefer email?{" "}
         <motion.a
           href="mailto:jackdeanpreston@gmail.com"
-          whileHover={{ color: "#DB5461" }}
+          whileHover={{ color: c.accent }}
           transition={{ duration: 0.2, ease: EASE_SNAPPY }}
-          className="font-medium text-[#ECECEA] underline decoration-[#4A524C] underline-offset-4"
+          className="font-medium text-ink underline decoration-line underline-offset-4"
         >
           jackdeanpreston@gmail.com
         </motion.a>

@@ -79,7 +79,7 @@ const Arrow = ({ dir, onClick }: { dir: "prev" | "next"; onClick: () => void }) 
     type="button"
     aria-label={dir === "prev" ? "Previous screenshot" : "Next screenshot"}
     onClick={onClick}
-    whileHover={{ scale: 1.12, color: "#ECECEA" }}
+    whileHover={{ scale: 1.12, color: c.text }}
     whileTap={{ scale: 0.92 }}
     transition={{ duration: 0.2, ease: EASE_SNAPPY }}
     className="depth-chip hidden rounded-xl p-2.5 sm:block"
@@ -219,10 +219,10 @@ export const ProjectPage = ({ slug }: { slug: string }) => {
     >
       <MotionLink
         href="/projects"
-        whileHover={{ y: -2, color: "#ECECEA" }}
+        whileHover={{ y: -2, color: c.text }}
         whileTap={{ scale: 0.97 }}
         transition={{ duration: 0.2, ease: EASE_SNAPPY }}
-        className="depth-chip mb-6 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-[#A6B0A8]"
+        className="depth-chip mb-6 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-muted"
         style={{ background: c.surface }}
       >
         <FiArrowLeft aria-hidden />

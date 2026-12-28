@@ -120,7 +120,9 @@ export const SiteChrome = ({ children }: { children: ReactNode }) => {
           Vertical rhythm: below lg the nav floats over the content, which
           starts 104px down. On lg the nav docks above the rail (Navbar), so
           the right column starts near the top (40px, level with the docked
-          nav, which ends 24px above the rail); the rail stays at top-28. */}
+          nav, which ends 24px above the rail); the rail stays at 112px. The
+          lg frame is in px, not rem: the hero and nav geometry is computed in
+          px, so rem spacing drifted from it with enlarged browser text. */}
       <motion.div
         data-page-reveal
         className="relative z-10 flex min-h-screen w-full flex-col overflow-x-clip"
@@ -129,7 +131,7 @@ export const SiteChrome = ({ children }: { children: ReactNode }) => {
         transition={{ duration: 0.6, ease: "easeOut" }}
       >
         <main
-          className="mx-auto grid w-full max-w-[1400px] flex-1 gap-6 px-4 pb-6 pt-26 sm:px-6 lg:pt-10 lg:grid-cols-[var(--rail-w)_1fr] lg:gap-8 lg:px-8"
+          className="mx-auto grid w-full max-w-[1400px] flex-1 gap-6 px-4 pb-6 pt-26 sm:px-6 lg:pt-[40px] lg:grid-cols-[var(--rail-w)_1fr] lg:gap-8 lg:px-[32px]"
           style={{ "--rail-w": `${railW}px` } as CSSProperties}
         >
           {/* LEFT RAIL — collapsing hero on home, pinned docked card elsewhere.
@@ -144,7 +146,7 @@ export const SiteChrome = ({ children }: { children: ReactNode }) => {
               changes never re-lay-out the page. */}
           <div className={isHome ? "" : "hidden lg:block"}>
             <div
-              className="relative z-10 lg:fixed lg:top-28 lg:flex lg:h-[calc(100vh-8.5rem)] lg:w-[var(--rail-w)] lg:items-center"
+              className="relative z-10 lg:fixed lg:top-[112px] lg:flex lg:h-[calc(100vh-136px)] lg:w-[var(--rail-w)] lg:items-center"
               style={viewport.enabled ? { contain: "size layout" } : undefined}
             >
               <Hero revealed={revealed} home={isHome} held={heroHeld} />

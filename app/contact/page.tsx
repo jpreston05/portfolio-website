@@ -66,7 +66,7 @@ export default function ContactPage() {
 
         <aside className="flex flex-col gap-6 xl:gap-8">
           <section className={CARD} style={{ background: c.surface }}>
-            <Label className="mb-3">What I&apos;m looking for</Label>
+            <Label as="h2" className="mb-3">What I&apos;m looking for</Label>
             <p className="text-lg font-semibold leading-snug" style={{ color: c.text }}>
               {STATUS}
             </p>
@@ -76,7 +76,7 @@ export default function ContactPage() {
           </section>
 
           <section className={CARD} style={{ background: c.surface }}>
-            <Label className="mb-3">Good reasons to write</Label>
+            <Label as="h2" className="mb-3">Good reasons to write</Label>
             <ul className="flex flex-col gap-2">
               {REASONS.map((r) => (
                 <li key={r} className="flex gap-3 text-sm leading-relaxed">
@@ -94,7 +94,7 @@ export default function ContactPage() {
           {/* Elsewhere — the funnel shouldn't end on a single channel (and on
               phones the rail, which also carries these, isn't shown). */}
           <section className={CARD} style={{ background: c.surface }}>
-            <Label className="mb-3">Elsewhere</Label>
+            <Label as="h2" className="mb-3">Elsewhere</Label>
             <div className="flex flex-wrap gap-3">
               {ELSEWHERE.map(({ label, href, icon }) => (
                 <motion.a
@@ -102,7 +102,7 @@ export default function ContactPage() {
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  whileHover={{ y: -2, color: "#ECECEA" }}
+                  whileHover={{ y: -2, color: c.text }}
                   transition={{ duration: 0.2, ease: EASE_SNAPPY }}
                   className="depth-chip inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium"
                   style={{ color: c.muted, background: c.bg }}

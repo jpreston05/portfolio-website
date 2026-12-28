@@ -15,6 +15,8 @@ export const changelog: Release[] = [
     title: "Room for unfinished work",
     changes: [
       "The projects page can now show what I'm building and planning, kept apart from what's finished",
+      "The intro starts sooner on slow phones, pauses less, and lands on the nav logo even if you skip it",
+      "The contact form has labels that stay put while you type",
     ],
   },
   {

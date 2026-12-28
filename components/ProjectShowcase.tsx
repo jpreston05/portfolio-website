@@ -162,7 +162,7 @@ const InTheWorks = () => (
               <h3 className="text-sm font-semibold leading-relaxed" style={{ color: c.text }}>
                 {p.title}
               </h3>
-              <p className="text-sm leading-relaxed" style={{ color: c.muted }}>
+              <p className="text-sm leading-relaxed text-pretty" style={{ color: c.muted }}>
                 {p.tagline}
               </p>
             </li>
@@ -205,7 +205,7 @@ export const ProjectShowcase = () => {
       </div>
 
       {/* sm+: one row, categories on the left and the switch on the right. */}
-      <div className="mb-8 hidden items-center justify-between gap-3 sm:flex">
+      <div className="mb-8 hidden flex-wrap items-center justify-between gap-3 sm:flex">
         {view === "built" && (
           <Segmented
             options={FILTERS}
