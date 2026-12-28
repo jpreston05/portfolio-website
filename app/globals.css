@@ -114,6 +114,9 @@ html {
   scroll-behavior: smooth;
   scrollbar-width: thin; /* Firefox */
   scrollbar-color: #3a423d var(--color-bg);
+  /* Keep the scrollbar's space on short pages and while scroll is locked, so
+     the page never shifts sideways under the fixed nav. */
+  scrollbar-gutter: stable;
 }
 @media (prefers-reduced-motion: reduce) {
   html {
