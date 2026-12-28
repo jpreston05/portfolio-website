@@ -104,7 +104,9 @@ export const Navbar = ({
     setScrolled(window.scrollY > DOCK_AT);
     const onResize = () => {
       setLg(window.matchMedia("(min-width: 1024px)").matches);
-      setCw(document.documentElement.clientWidth);
+      // offsetWidth, not clientWidth: on a page too short to scroll, clientWidth
+      // still counts the reserved scrollbar gutter (globals.css).
+      setCw(document.documentElement.offsetWidth);
     };
     onResize();
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => setSettled(true)));

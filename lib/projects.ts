@@ -1,7 +1,8 @@
 /* Single source of truth for projects. The home page's FeaturedProjects and
    the /projects page both read from here — tag a project `featured: true` and
    it appears on the home page; no duplicated copy anywhere. `category` drives
-   the filter buttons on the /projects page. */
+   the filter buttons on the /projects page. `status` moves an entry to that
+   page's "In the works" view; delete the line once the project ships. */
 
 export type ProjectCategory = "personal" | "hackathon" | "other";
 
@@ -26,6 +27,7 @@ export type ProjectStory = {
 export type Project = {
   slug: string;
   title: string;
+  status?: "in-progress"; // omit ⇒ built
   category: ProjectCategory; // filter grouping on the /projects page
   event?: string; // shown after the category, e.g. "WDCC x SESA 2025"
   tagline: string; // one-liner under the title
@@ -40,6 +42,14 @@ export type Project = {
   images: string[];
   featured: boolean; // true ⇒ home FeaturedProjects + a pink ring and full stop on /projects
   story?: ProjectStory; // set ⇒ a /projects/<slug> page + a card link to it
+};
+
+/* An idea I haven't started: one line in the "Planned" list, nothing else. */
+export type PlannedProject = {
+  slug: string;
+  title: string;
+  status: "planned";
+  tagline: string; // why I want to build it
 };
 
 /* Every screenshot of a build, view by view: what a card's lightbox shows. */
@@ -110,14 +120,69 @@ const LEETCODE_STORY: ProjectStory = {
   ],
 };
 
-// Display labels// Display labels for the filter buttons (the "All" pill is added in the UI).
+// Display labels for the filter buttons (the "All" pill is added in the UI).
 export const CATEGORY_LABELS: Record<ProjectCategory, string> = {
   personal: "Personal",
   hackathon: "Hackathon",
   other: "Other",
 };
 
-export const projects: Project[] = [
+const entries: (Project | PlannedProject)[] = [
+  {
+    slug: "hardcopy",
+    title: "Hardcopy",
+    status: "planned",
+    tagline:
+      "Answers one question while I'm standing in a shop: do I own this? I needed it for the DVDs I'm collecting, so it starts with those, barcode adding and offline lookup. Vinyl and games come later.",
+  },
+  {
+    slug: "life-dashboard",
+    title: "Life Dashboard",
+    status: "planned",
+    tagline:
+      "One place to run my life: health, headspace, goals, money and my calendar. I want to see my budget, water and pages read side by side instead of spread across different apps.",
+  },
+  {
+    slug: "perfect-match",
+    title: "Perfect Match | Group Movie Selector",
+    status: "planned",
+    tagline:
+      "Settles what to watch on movie night. It takes everyone's film ratings, the streaming services you have and what you're all in the mood for, then suggests something the whole group should enjoy.",
+  },
+  {
+    slug: "sesa-mentorship-portal",
+    title: "SESA Mentorship Portal",
+    status: "in-progress",
+    category: "other",
+    event: "SESA",
+    tagline:
+      "A portal for SESA's mentorship programme, where mentees can ask questions without their name attached and any mentor can answer.",
+    description:
+      "A web portal and Discord bot for the Software Engineering Students Association's mentorship programme at the University of Auckland. Anonymity is enforced by the database rather than the pages: who asked a question lives in its own table that no signed-in user can read.",
+    highlights: [
+      "Askers' names are kept in a separate table that no signed-in user can read",
+      "Database access rules are covered by tests that run in CI",
+    ],
+    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL"],
+    links: {}, // private repo
+    images: [],
+    featured: false,
+  },
+  {
+    slug: "housemate",
+    title: "Housemate",
+    status: "in-progress",
+    category: "personal",
+    tagline:
+      "A web app for running a shared flat, with chore reminders and anonymous nudges. I'm starting with houses, invites and who can do what.",
+    description:
+      "A hub for managing a shared house, built for my own flat to replace the group chat and the kitchen whiteboard. The first slice is houses, members and invites, with access rules enforced in the database.",
+    highlights: [],
+    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL"],
+    links: {}, // public, but only the scaffold is pushed so far: add the link once there's more
+    images: [],
+    featured: false,
+  },
   {
     slug: "leetcode-tracker",
     title: "LeetCode Tracker",
@@ -235,7 +300,18 @@ export const projects: Project[] = [
   },
 ];
 
-export const featuredProjects = projects.filter((p) => p.featured);
+const isPlanned = (p: Project | PlannedProject): p is PlannedProject =>
+  p.status === "planned";
+
+const MAX_PLANNED = 3; // a short list of real intentions, not a wishlist
+
+// Everything with code behind it, finished or not.
+export const projects = entries.filter((p): p is Project => !isPlanned(p));
+export const builtProjects = projects.filter((p) => !p.status);
+export const inProgressProjects = projects.filter((p) => p.status === "in-progress");
+export const plannedProjects = entries.filter(isPlanned).slice(0, MAX_PLANNED);
+
+export const featuredProjects = builtProjects.filter((p) => p.featured);
 
 /* 1-2 letter monogram from a title, for the fallback thumbnail on image-less
    cards. Skips leading non-alpha words ("2025 Red Bull …" → "RB"). */
