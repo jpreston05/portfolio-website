@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { animate, motion } from "framer-motion";
 import { useIntro } from "@/components/SiteChrome";
 import {
+  LG_QUERY,
   COLLAPSE_VH,
   HERO_GLIDE_EVENT,
   useHeroMotion,
@@ -240,7 +241,7 @@ export default function Home() {
       // the new page's content into view on navigation, and below lg that
       // content sits under the hero card, so it landed past the hero.
       const collapses =
-        window.matchMedia("(min-width: 1024px)").matches &&
+        window.matchMedia(LG_QUERY).matches &&
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!hasHash) {
         window.scrollTo({
@@ -274,7 +275,7 @@ export default function Home() {
   return (
     <div className="flex flex-col">
       <motion.div
-        className="flex flex-col gap-6 lg:sticky lg:top-10 lg:gap-8 lg:motion-safe:opacity-0"
+        className="flex flex-col gap-6 lg:sticky lg:top-[40px] lg:gap-8 lg:motion-safe:opacity-0"
         style={enabled ? { opacity: contentOpacity, x: contentX } : undefined}
       >
         {/* Styled like the subpage titles, but a <p>: on this page the h1 is

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { FiChevronDown } from "react-icons/fi";
@@ -40,7 +40,7 @@ const countFor = (id: Tab) =>
     ? overviewMilestones.length
     : milestones.filter((m) => m.category === id).length;
 
-const LIGHT_TILE = "#ECECEA";
+const LIGHT_TILE = c.text;
 
 /* The org logo: a 40px squircle. Full-bleed app icons fill it with nothing
    behind them (some have transparent rounded corners of their own, and a tile
@@ -90,6 +90,7 @@ const TimelineEntry = ({
   onToggle: () => void;
 }) => {
   const reduce = useReducedMotion();
+  const titleId = useId();
   const [lightbox, setLightbox] = useState<number | null>(null);
   const { category, when, title, org, blurb, detail, tags, media, link, now } = milestone;
   const expandable = !!detail;
@@ -99,10 +100,10 @@ const TimelineEntry = ({
   const Head = (
     <>
       <LogoTile milestone={milestone} />
-      <span className="block min-w-0 flex-1">
+      <div className="min-w-0 flex-1">
         {/* Category chip (Overview only), "Now", and the date on phones,
             where the date column is hidden. Nothing to show ⇒ the row drops out. */}
-        <span
+        <div
           className={`mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 ${
             showCategory || now ? "" : "sm:hidden"
           }`}
@@ -128,25 +129,25 @@ const TimelineEntry = ({
           <span className="text-xs sm:hidden" style={{ color: c.muted }}>
             {when}
           </span>
-        </span>
-        <span className="block text-lg font-semibold leading-snug" style={{ color: c.text }}>
+        </div>
+        <h2 id={titleId} className="text-lg font-semibold leading-snug" style={{ color: c.text }}>
           {title}
-        </span>
+        </h2>
         {org && (
-          <span className="mt-0.5 block text-sm" style={{ color: c.muted }}>
+          <p className="mt-0.5 text-sm" style={{ color: c.muted }}>
             {org}
-          </span>
+          </p>
         )}
-        <span className="mt-1.5 block text-sm leading-relaxed" style={{ color: c.muted }}>
+        <p className="mt-1.5 text-sm leading-relaxed" style={{ color: c.muted }}>
           {blurb}
-        </span>
-      </span>
+        </p>
+      </div>
       {expandable && (
         // Colour lives in classes (not inline style) so the group-hover wins —
         // the chevron lightening is the card's "this expands" hover hint.
         <motion.span
           aria-hidden
-          className="mt-0.5 shrink-0 text-lg text-[#A6B0A8] transition-colors group-hover:text-[#ECECEA]"
+          className="mt-0.5 shrink-0 text-lg text-muted transition-colors group-hover:text-ink"
           animate={{ rotate: open ? 180 : 0 }}
           transition={{ duration: reduce ? 0 : 0.25, ease: EASE_SNAPPY }}
         >
@@ -192,8 +193,10 @@ const TimelineEntry = ({
 
       <div className={`min-w-0 flex-1 ${last ? "" : "pb-3"}`}>
         {/* The hover lift covers the WHOLE card (the "this expands" signal),
-            but the toggle is only the head + detail: the photos and the link
-            are their own controls, and a button can't contain them. */}
+            but the toggle only covers the head + detail: the photos and the
+            link are their own controls. The button is an empty layer over the
+            text rather than its wrapper, so the title stays a real heading
+            (a button flattens everything inside it for screen readers). */}
         <motion.div
           className="rounded-2xl depth-card"
           style={{ background: c.surface }}
@@ -201,26 +204,28 @@ const TimelineEntry = ({
           transition={{ duration: 0.2, ease: EASE_SNAPPY }}
         >
           {expandable ? (
-            <button
-              type="button"
-              aria-expanded={open}
-              onClick={onToggle}
-              className={`group block w-full rounded-2xl p-5 text-left ${hasFoot || (open && photos.length) ? "pb-3" : ""}`}
-            >
-              <span className="flex items-start gap-4">{Head}</span>
+            <div className={`group relative p-5 ${hasFoot || (open && photos.length) ? "pb-3" : ""}`}>
+              <div className="flex items-start gap-4">{Head}</div>
               <AnimatePresence initial={false}>
                 {open && (
-                  <motion.span className="block overflow-hidden" {...reveal}>
-                    <span
-                      className="block max-w-[65ch] pt-3 text-sm leading-relaxed sm:pl-14"
+                  <motion.div className="overflow-hidden" {...reveal}>
+                    <p
+                      className="max-w-[65ch] pt-3 text-sm leading-relaxed sm:pl-14"
                       style={{ color: c.muted }}
                     >
                       {detail}
-                    </span>
-                  </motion.span>
+                    </p>
+                  </motion.div>
                 )}
               </AnimatePresence>
-            </button>
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-labelledby={titleId}
+                onClick={onToggle}
+                className="absolute inset-0 rounded-2xl"
+              />
+            </div>
           ) : (
             <div className={`flex items-start gap-4 p-5 ${hasFoot ? "pb-3" : ""}`}>{Head}</div>
           )}

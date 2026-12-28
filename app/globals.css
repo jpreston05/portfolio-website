@@ -163,7 +163,14 @@ button:disabled {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
-  border-radius: 6px;
+}
+/* Rounds the ring on plain text links only: in the base layer, so anything with
+   its own rounded-* keeps its shape (unlayered, this reshaped cards and buttons
+   while they were focused). */
+@layer base {
+  :focus-visible {
+    border-radius: 6px;
+  }
 }
 
 /* Custom scrollbar */
@@ -241,6 +248,17 @@ html[data-intro-seen] [data-page-reveal] {
   .animate-cue {
     animation: none;
   }
+}
+
+/* Intro name fade-in. CSS, not framer, so it runs at first paint without
+   waiting for hydration (Preloader reads its start time). */
+@keyframes intro-name {
+  from {
+    opacity: 0;
+  }
+}
+.intro-name {
+  animation: intro-name 0.6s ease-out both;
 }
 
 /* Intro typing caret — blinking red block cursor. */

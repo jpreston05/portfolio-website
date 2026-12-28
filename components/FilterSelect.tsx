@@ -79,7 +79,6 @@ export const FilterSelect = ({ options, value, onChange, ariaLabel, trackBg }: P
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listboxId : undefined}
-        aria-label={ariaLabel}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => {
           if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !open) {
@@ -94,7 +93,11 @@ export const FilterSelect = ({ options, value, onChange, ariaLabel, trackBg }: P
         style={{ background: trackBg, color: c.text }}
       >
         <span>
+          {/* Not an aria-label: that would replace the current choice, so
+              screen readers never heard which filter was on. */}
+          <span className="sr-only">{ariaLabel}: </span>
           {current.label}
+          <span className="sr-only">, </span>
           {/* Count in full-opacity muted — the opacity-dimmed version fell to
               ~2.9:1, under the 4.5:1 AA floor. */}
           <span className="ml-1.5 text-xs" style={{ color: c.muted }}>
@@ -146,7 +149,7 @@ export const FilterSelect = ({ options, value, onChange, ariaLabel, trackBg }: P
                       onChange(o.id);
                       close(true);
                     }}
-                    whileHover={isActive ? undefined : { backgroundColor: "rgba(255,255,255,0.06)", color: "#ECECEA" }}
+                    whileHover={isActive ? undefined : { backgroundColor: "rgba(255,255,255,0.06)", color: c.text }}
                     transition={{ duration: 0.15, ease: EASE_SNAPPY }}
                     className="flex w-full items-center justify-between gap-6 rounded-xl px-3 py-2.5 text-sm font-medium"
                     style={{

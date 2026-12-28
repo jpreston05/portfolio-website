@@ -14,6 +14,11 @@ import {
    the content's x-offset are derived from the EXACT same formula — that's what
    keeps the gap between them constant and the content out from behind the card. */
 
+// The desktop breakpoint for JS: Tailwind's `lg`, in rem like the CSS one. A px
+// query disagreed with the CSS as soon as a visitor enlarged their browser's
+// text (the page laid out as mobile, the hero still ran the desktop morph).
+export const LG_QUERY = "(min-width: 64rem)";
+
 // Tunables.
 export const RAIL_W = 400; // docked card width at full scale (tall viewports)
 // Collapse spans this fraction of one viewport of scroll. Must match the right
@@ -45,7 +50,7 @@ export const BIG_CARD_RATIO = 0.68;
 export const BIG_MIN_HC = 483;
 export const BIG_MAX_ASPECT = 2.2;
 export const HERO_PAD = 28; // card inset
-const NAVBAR = 136; // 8.5rem: the rail's lg top-28 (112px) + 24px bottom gap
+const NAVBAR = 136; // the rail's lg top (112px) + 24px bottom gap (px in SiteChrome too)
 
 // Docked stack (heights in px at scale 1): portrait block (6/7 frame), the
 // headline estimate (retune if the headline copy changes) and two thin button
@@ -84,7 +89,7 @@ export function useViewport() {
   const [iw, setIw] = useState(0);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
+    const mq = window.matchMedia(LG_QUERY);
     const update = () => {
       setEnabled(mq.matches && !reduce);
       setVh(window.innerHeight);
@@ -115,8 +120,8 @@ export const railWidth = (vh: number, enabled: boolean) =>
 export const DOCK_OUT_S = 0.9;
 export const DOCK_OUT_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
 
-// Horizontal padding outside the max-w container (lg:px-8) — used to size EXTRA.
-const CONTAINER_PAD = 64; // 2 * 2rem
+// Horizontal padding outside the max-w container (lg:px-[32px]) — used to size EXTRA.
+const CONTAINER_PAD = 64;
 
 // `collapsing` is true only on the home page. Everywhere else the rail is the
 // same card pinned at dock = 1 (no scroll choreography), so subpages show

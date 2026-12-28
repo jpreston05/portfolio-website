@@ -118,7 +118,7 @@ export const Lightbox = ({ open, images, title, index, onIndex, onClose }: Light
             type="button"
             aria-label="Close"
             onClick={onClose}
-            whileHover={{ scale: 1.12, color: "#ECECEA" }}
+            whileHover={{ scale: 1.12, color: c.text }}
             whileTap={{ scale: 0.92 }}
             transition={{ duration: 0.2, ease: EASE_SNAPPY }}
             className="absolute right-4 top-4 z-10 rounded-xl p-2.5 depth-chip"
@@ -167,7 +167,7 @@ export const Lightbox = ({ open, images, title, index, onIndex, onClose }: Light
                   e.stopPropagation();
                   onIndex(index - 1);
                 }}
-                whileHover={{ scale: 1.12, color: "#ECECEA" }}
+                whileHover={{ scale: 1.12, color: c.text }}
                 whileTap={{ scale: 0.92 }}
                 transition={{ duration: 0.2, ease: EASE_SNAPPY }}
                 className="absolute left-4 top-1/2 rounded-xl p-3 depth-chip"
@@ -182,7 +182,7 @@ export const Lightbox = ({ open, images, title, index, onIndex, onClose }: Light
                   e.stopPropagation();
                   onIndex(index + 1);
                 }}
-                whileHover={{ scale: 1.12, color: "#ECECEA" }}
+                whileHover={{ scale: 1.12, color: c.text }}
                 whileTap={{ scale: 0.92 }}
                 transition={{ duration: 0.2, ease: EASE_SNAPPY }}
                 className="absolute right-4 top-1/2 rounded-xl p-3 depth-chip"
