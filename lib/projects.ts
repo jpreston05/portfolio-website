@@ -129,6 +129,61 @@ export const CATEGORY_LABELS: Record<ProjectCategory, string> = {
 
 const entries: (Project | PlannedProject)[] = [
   {
+    slug: "hardcopy",
+    title: "Hardcopy",
+    status: "planned",
+    tagline:
+      "Answers one question while I'm standing in a shop: do I own this? I needed it for the DVDs I'm collecting, so it starts with those, barcode adding and offline lookup. Vinyl and games come later.",
+  },
+  {
+    slug: "life-dashboard",
+    title: "Life Dashboard",
+    status: "planned",
+    tagline:
+      "One place to run my life: health, headspace, goals, money and my calendar. I want to see my budget, water and pages read side by side instead of spread across different apps.",
+  },
+  {
+    slug: "perfect-match",
+    title: "Perfect Match | Group Movie Selector",
+    status: "planned",
+    tagline:
+      "Settles what to watch on movie night. It takes everyone's film ratings, the streaming services you have and what you're all in the mood for, then suggests something the whole group should enjoy.",
+  },
+  {
+    slug: "sesa-mentorship-portal",
+    title: "SESA Mentorship Portal",
+    status: "in-progress",
+    category: "other",
+    event: "SESA",
+    tagline:
+      "A portal for SESA's mentorship programme, where mentees can ask questions without their name attached and any mentor can answer.",
+    description:
+      "A web portal and Discord bot for the Software Engineering Students Association's mentorship programme at the University of Auckland. Anonymity is enforced by the database rather than the pages: who asked a question lives in its own table that no signed-in user can read.",
+    highlights: [
+      "Askers' names are kept in a separate table that no signed-in user can read",
+      "Database access rules are covered by tests that run in CI",
+    ],
+    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL"],
+    links: {}, // private repo
+    images: [],
+    featured: false,
+  },
+  {
+    slug: "housemate",
+    title: "Housemate",
+    status: "in-progress",
+    category: "personal",
+    tagline:
+      "A web app for running a shared flat, with chore reminders and anonymous nudges. I'm starting with houses, invites and who can do what.",
+    description:
+      "A hub for managing a shared house, built for my own flat to replace the group chat and the kitchen whiteboard. The first slice is houses, members and invites, with access rules enforced in the database.",
+    highlights: [],
+    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL"],
+    links: {}, // public, but only the scaffold is pushed so far: add the link once there's more
+    images: [],
+    featured: false,
+  },
+  {
     slug: "leetcode-tracker",
     title: "LeetCode Tracker",
     category: "personal",
